@@ -30,14 +30,13 @@ jobs:
       - name: Regenerate clean Android v2 project & set label to All
         run: |
           rm -rf android
-          flutter create --platforms=android .
+          flutter create --platforms=android --org com.example.all .
           python3 -c '
           from pathlib import Path
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           txt = p.read_text(encoding="utf-8")
           if "<uses-permission android:name=\"android.permission.INTERNET\"/>" not in txt:
-              txt = txt.replace("<manifest ", "<manifest ", 1)
               txt = txt.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <application", 1)
           if "android:label=" in txt:
               txt = re.sub(r'\''android:label="[^"]*"'\'', '\''android:label="All"'\'', txt, count=1)
@@ -54,4 +53,3 @@ jobs:
         with:
           name: All-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
- 
