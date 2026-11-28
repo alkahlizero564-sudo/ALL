@@ -8,16 +8,11 @@ on:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: all_app
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Prepare clean all_app workspace
-        shell: bash
         run: |
           mkdir -p /tmp/src_backup
           cp -r . /tmp/src_backup/
@@ -39,6 +34,7 @@ jobs:
           channel: "stable"
 
       - name: Create clean Android v2 project & set app label to All
+        working-directory: all_app
         run: |
           flutter create --platforms=android --project-name all_app --org com.example.all .
           python3 -c '
@@ -56,9 +52,11 @@ jobs:
           '
 
       - name: Install dependencies
+        working-directory: all_app
         run: flutter pub get
 
       - name: Build release APK
+        working-directory: all_app
         run: flutter build apk --release
 
       - name: Upload APK artifact
