@@ -51,6 +51,33 @@ jobs:
           p.write_text(txt, encoding="utf-8")
           '
 
+      - name: Fix Kotlin version to 1.9.24 for modern dependencies
+        working-directory: all_app
+        run: |
+          python3 -c '
+          from pathlib import Path
+          import re
+
+          settings = Path("android/settings.gradle")
+          if settings.exists():
+              s = settings.read_text(encoding="utf-8")
+              s = re.sub(r"(id\s+[\"'\'']org\.jetbrains\.kotlin\.android[\"'\'']\s+version\s+[\"'\''])[^\"'\'']+", r"\g<1>1.9.24", s)
+              settings.write_text(s, encoding="utf-8")
+
+          build_gradle = Path("android/build.gradle")
+          if build_gradle.exists():
+              b = build_gradle.read_text(encoding="utf-8")
+              b = re.sub(r"(ext\.kotlin_version\s*=\s*[\"'\''])[^\"'\'']+", r"\g<1>1.9.24", b)
+              build_gradle.write_text(b, encoding="utf-8")
+
+          app_gradle = Path("android/app/build.gradle")
+          if app_gradle.exists():
+              a = app_gradle.read_text(encoding="utf-8")
+              a = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 34", a)
+              a = re.sub(r"compileSdkVersion\s+flutter\.compileSdkVersion", "compileSdkVersion 34", a)
+              app_gradle.write_text(a, encoding="utf-8")
+          '
+
       - name: Install dependencies
         working-directory: all_app
         run: flutter pub get
